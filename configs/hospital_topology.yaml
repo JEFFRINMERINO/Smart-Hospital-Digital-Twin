@@ -1,0 +1,49 @@
+hospital_name: "Amrita Smart General Hospital - Digital Twin"
+
+simulation:
+  random_seed: 42
+  default_duration_minutes: 1440   # 24 hours = 1440 minutes
+  arrival_rate_per_hour: 12.0      # Average patients arriving per hour (Poisson process)
+
+resources:
+  triage_nurses: 3
+  er_doctors: 6
+  er_beds: 20
+  ct_scanners: 2
+  icu_beds: 8
+  general_ward_beds: 45
+
+# Emergency Severity Index (ESI): 1 = Most Critical, 5 = Minor
+acuity_distribution:
+  1: 0.05   # 5% Critical (Immediate resuscitation / ICU)
+  2: 0.15   # 15% Emergent (Chest pain, severe trauma)
+  3: 0.40   # 40% Urgent (Needs labs / CT scan)
+  4: 0.25   # 25% Less Urgent (Single resource needed)
+  5: 0.15   # 15% Non-Urgent (Quick consultation & discharge)
+
+routing_probabilities:
+  needs_ct_scan:
+    1: 0.80
+    2: 0.65
+    3: 0.40
+    4: 0.10
+    5: 0.02
+  admit_to_icu:
+    1: 0.75
+    2: 0.25
+    3: 0.03
+    4: 0.00
+    5: 0.00
+  admit_to_ward:
+    1: 0.20
+    2: 0.50
+    3: 0.30
+    4: 0.05
+    5: 0.00
+
+service_times_minutes:
+  triage_mean: 8.0
+  er_consult_mean: 25.0
+  ct_scan_mean: 20.0
+  icu_stay_mean: 480.0
+  ward_stay_mean: 360.0

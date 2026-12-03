@@ -1,0 +1,23 @@
+# Python bytecode & cache
+__pycache__/
+*.py[cod]
+*$py.class
+.pytest_cache/
+
+# Virtual & Conda environments
+.venv/
+venv/
+env/
+
+# Environment variables & secrets
+.env
+
+# Generated artifacts & local logs
+data/raw/*.csv
+models/*.pkl
+*.log
+
+# OS & Editor files
+.DS_Store
+Thumbs.db
+.vscode/
