@@ -1,6 +1,6 @@
 import pickle
 from pathlib import Path
-from typing import Dict, Tuple
+from typing import Dict, Optional, Tuple
 
 import lightgbm as lgb
 import numpy as np
@@ -44,14 +44,38 @@ class HospitalCongestionPredictor:
             random_state=42,
             verbose=-1,
         )
+        self.reg_evals_: Dict = {}
+        self.cls_evals_: Dict = {}
 
-    def fit(self, df_train: pd.DataFrame) -> None:
-        X = df_train[FEATURE_COLS]
-        y_reg = df_train["target_er_util_2h"]
-        y_cls = df_train["target_overload_2h"]
+    def fit(self, df_train: pd.DataFrame, df_val: Optional[pd.DataFrame] = None) -> None:
+        X_train = df_train[FEATURE_COLS]
+        y_reg_train = df_train["target_er_util_2h"]
+        y_cls_train = df_train["target_overload_2h"]
 
-        self.regressor.fit(X, y_reg)
-        self.classifier.fit(X, y_cls)
+        if df_val is not None:
+            X_val = df_val[FEATURE_COLS]
+            y_reg_val = df_val["target_er_util_2h"]
+            y_cls_val = df_val["target_overload_2h"]
+
+            self.regressor.fit(
+                X_train,
+                y_reg_train,
+                eval_set=[(X_train, y_reg_train), (X_val, y_reg_val)],
+                eval_names=["train", "validation"],
+                eval_metric="rmse",
+            )
+            self.classifier.fit(
+                X_train,
+                y_cls_train,
+                eval_set=[(X_train, y_cls_train), (X_val, y_cls_val)],
+                eval_names=["train", "validation"],
+                eval_metric="binary_logloss",
+            )
+            self.reg_evals_ = dict(self.regressor.evals_result_)
+            self.cls_evals_ = dict(self.classifier.evals_result_)
+        else:
+            self.regressor.fit(X_train, y_reg_train)
+            self.classifier.fit(X_train, y_cls_train)
 
     def predict(self, X: pd.DataFrame) -> Tuple[np.ndarray, np.ndarray]:
         pred_util = np.clip(self.regressor.predict(X[FEATURE_COLS]), 0.0, 100.0)
